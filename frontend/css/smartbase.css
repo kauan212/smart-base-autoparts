@@ -196,6 +196,62 @@ input {
     opacity: 0.85;
 }
 
+/* FILTROS DE PESQUISA */
+
+.filtros-pesquisa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 680px;
+    margin-top: 15px;
+}
+
+.filtros-pesquisa select {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px 14px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto);
+    outline: none;
+    cursor: pointer;
+}
+
+.filtros-pesquisa select:focus {
+    border-color: var(--azul);
+}
+
+.filtros-pesquisa select option {
+    background: var(--superficie);
+    color: var(--texto);
+}
+
+.filtros-pesquisa button {
+    padding: 12px 18px;
+    background: var(--superficie-clara);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.filtros-pesquisa button:hover {
+    border-color: var(--azul);
+}
+
+@media (max-width: 600px) {
+    .filtros-pesquisa {
+        flex-direction: column;
+    }
+
+    .filtros-pesquisa select,
+    .filtros-pesquisa button {
+        width: 100%;
+    }
+}
+
 .resumo-pesquisa {
     margin-top: 15px;
     color: var(--texto-secundario);

@@ -7,11 +7,44 @@ let buscaAtual = '';
 const listaArtigos = document.getElementById('listaArtigos');
 const mensagem = document.getElementById('mensagem');
 const campoBusca = document.getElementById('campoBusca');
+const filtroCategoria = document.getElementById('filtroCategoria');
+const filtroProduto = document.getElementById('filtroProduto');
+const btnLimparFiltros = document.getElementById('btnLimparFiltros');
 const btnPesquisar = document.getElementById('btnPesquisar');
 const totalArtigos = document.getElementById('totalArtigos');
 const informacaoPagina = document.getElementById('informacaoPagina');
 const paginaAnterior = document.getElementById('paginaAnterior');
 const proximaPagina = document.getElementById('proximaPagina');
+
+// CARREGAR OPÇÕES DOS FILTROS
+async function carregarOpcoesFiltros() {
+    try {
+        const resposta = await fetch(`${API_URL}/opcoes`);
+
+        if (!resposta.ok) {
+            throw new Error('Não foi possível carregar as opções.');
+        }
+
+        const dados = await resposta.json();
+
+        dados.categorias.forEach(categoria => {
+            const opcao = document.createElement('option');
+            opcao.value = categoria.id;
+            opcao.textContent = categoria.nome;
+            filtroCategoria.appendChild(opcao);
+        });
+
+        dados.produtos.forEach(produto => {
+            const opcao = document.createElement('option');
+            opcao.value = produto.id;
+            opcao.textContent = `${produto.nome} (${produto.codigo})`;
+            filtroProduto.appendChild(opcao);
+        });
+
+    } catch (erro) {
+        console.error('Erro ao carregar filtros:', erro);
+    }
+}
 
 // CARREGAR ARTIGOS
 async function carregarArtigos() {
@@ -28,6 +61,14 @@ async function carregarArtigos() {
         if (buscaAtual.trim()) {
             parametros.append('busca', buscaAtual.trim());
         }
+
+                    if (filtroCategoria.value) {
+                parametros.append('categoriaId', filtroCategoria.value);
+            }
+
+            if (filtroProduto.value) {
+                parametros.append('produtoId', filtroProduto.value);
+            }
 
         const resposta = await fetch(`${API_URL}?${parametros}`);
 
@@ -218,6 +259,20 @@ function pesquisar() {
     carregarArtigos();
 }
 
+// LIMPAR FILTROS
+function limparFiltros() {
+    campoBusca.value = '';
+    filtroCategoria.value = '';
+    filtroProduto.value = '';
+
+    buscaAtual = '';
+    paginaAtual = 1;
+
+    carregarArtigos();
+}
+
+btnLimparFiltros.addEventListener('click', limparFiltros);
+
 btnPesquisar.addEventListener('click', pesquisar);
 
 campoBusca.addEventListener('keydown', evento => {
@@ -242,4 +297,5 @@ proximaPagina.addEventListener('click', () => {
 });
 
 // CARREGAMENTO INICIAL
+carregarOpcoesFiltros();
 carregarArtigos();
