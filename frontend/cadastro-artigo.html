@@ -109,6 +109,18 @@
                 <small>Separe as tags utilizando vírgulas.</small>
             </div>
 
+            <div class="campo">
+                <label for="status">Status do artigo *</label>
+                <select id="status" name="status" required>
+                    <option value="RASCUNHO" selected>Rascunho</option>
+                    <option value="PUBLICADO">Publicado</option>
+                    <option value="ARQUIVADO">Arquivado</option>
+                </select>
+                <small>
+                    Artigos em rascunho ou arquivados não aparecem na página pública.
+                </small>
+            </div>
+
             <div id="mensagemCadastro" class="mensagem-cadastro"></div>
 
             <div class="acoes-formulario">
@@ -117,7 +129,7 @@
             </div>
 
             <p class="aviso-cadastro">
-                Os artigos cadastrados serão publicados imediatamente.
+                Selecione o status desejado antes de cadastrar o artigo.
             </p>
 
         </form>

@@ -4,8 +4,41 @@ const formulario = document.getElementById('formArtigo');
 const campoAutor = document.getElementById('autorId');
 const campoCategoria = document.getElementById('categoriaId');
 const campoProduto = document.getElementById('produtoId');
+const campoStatus = document.getElementById('status');
 const mensagem = document.getElementById('mensagemCadastro');
 const botaoSalvar = document.getElementById('btnSalvar');
+
+// VERIFICAR ACESSO DO ADMINISTRADOR
+function verificarAcessoAdmin() {
+    const token = localStorage.getItem('token');
+    const usuarioSalvo = localStorage.getItem('usuario');
+
+    if (!token || !usuarioSalvo) {
+        alert('Faça login para acessar o cadastro de artigos.');
+        window.location.href = 'login.html';
+        return false;
+    }
+
+    try {
+        const usuario = JSON.parse(usuarioSalvo);
+
+        if (usuario.tipo !== 'admin') {
+            alert('Acesso permitido somente para administradores.');
+            window.location.href = 'index.html';
+            return false;
+        }
+
+    } catch (erro) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+
+        alert('Sessão inválida. Faça login novamente.');
+        window.location.href = 'login.html';
+        return false;
+    }
+
+    return true;
+}
 
 // CARREGAR AUTORES, CATEGORIAS E PRODUTOS
 async function carregarOpcoes() {
@@ -74,6 +107,8 @@ function mostrarMensagem(texto, tipo) {
 formulario.addEventListener('submit', async evento => {
     evento.preventDefault();
 
+    const token = localStorage.getItem('token');
+
     const dados = {
         titulo: document.getElementById('titulo').value.trim(),
         resumo: document.getElementById('resumo').value.trim(),
@@ -86,7 +121,8 @@ formulario.addEventListener('submit', async evento => {
         tags: document.getElementById('tags').value
             .split(',')
             .map(tag => tag.trim())
-            .filter(Boolean)
+            .filter(Boolean),
+        status: campoStatus.value
     };
 
     if (!dados.titulo || !dados.conteudo ||
@@ -108,7 +144,8 @@ formulario.addEventListener('submit', async evento => {
         const resposta = await fetch(API_URL, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
             },
             body: JSON.stringify(dados)
         });
@@ -148,4 +185,6 @@ formulario.addEventListener('submit', async evento => {
 });
 
 // INICIALIZAÇÃO
-carregarOpcoes();
+if (verificarAcessoAdmin()) {
+    carregarOpcoes();
+}
