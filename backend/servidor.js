@@ -17,12 +17,14 @@ app.use(express.json());
 
 // Disponibilizar o frontend
 const caminhoFrontend = path.join(__dirname, '..', 'frontend');
-app.use(express.static(caminhoFrontend));
 
-// Rota inicial
+// Rota inicial - Smart-Base
 app.get('/', (req, res) => {
-    res.sendFile(path.join(caminhoFrontend, 'index.html'));
+    res.sendFile(path.join(caminhoFrontend, 'smart-base.html'));
 });
+
+// Arquivos estáticos do frontend
+app.use(express.static(caminhoFrontend));
 
 // Status do servidor
 app.get('/api/status', (req, res) => {
