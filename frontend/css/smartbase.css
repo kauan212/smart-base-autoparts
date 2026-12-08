@@ -656,3 +656,83 @@ input {
     color: white;
 }
 
+/* FORMULÁRIO DE EDIÇÃO DE ARTIGOS */
+
+.formulario-edicao {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo-formulario label {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campo-formulario input,
+.campo-formulario textarea,
+.campo-formulario select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto);
+    font: inherit;
+    outline: none;
+}
+
+.campo-formulario textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.campo-formulario input:focus,
+.campo-formulario textarea:focus,
+.campo-formulario select:focus {
+    border-color: var(--azul);
+}
+
+.campo-formulario select option {
+    background: var(--superficie);
+    color: var(--texto);
+}
+
+.acoes-formulario {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.acoes-formulario button {
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-salvar {
+    background: linear-gradient(135deg, var(--azul), var(--roxo));
+    border: none;
+    color: white;
+}
+
+.btn-cancelar {
+    background: var(--superficie-clara);
+    border: 1px solid var(--borda);
+    color: var(--texto);
+}
+
+.btn-salvar:hover,
+.btn-cancelar:hover {
+    opacity: 0.85;
+}

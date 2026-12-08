@@ -177,6 +177,236 @@ function criarCartao(artigo) {
     return cartao;
 }
 
+// EDITAR ARTIGO
+async function editarArtigo(id) {
+    try {
+        const resposta = await fetch(`${API_URL}/${id}`);
+
+        if (!resposta.ok) {
+            throw new Error('Não foi possível carregar o artigo.');
+        }
+
+        const artigo = await resposta.json();
+
+        const respostaOpcoes = await fetch(`${API_URL}/opcoes`);
+
+        if (!respostaOpcoes.ok) {
+            throw new Error('Não foi possível carregar as opções do formulário.');
+        }
+
+        const opcoes = await respostaOpcoes.json();
+
+        exibirFormularioEdicao(artigo, opcoes);
+
+    } catch (erro) {
+        console.error('Erro ao abrir edição:', erro);
+        alert('Não foi possível abrir o formulário de edição.');
+    }
+}
+
+// EXIBIR FORMULÁRIO DE EDIÇÃO
+function exibirFormularioEdicao(artigo, opcoes) {
+    let modal = document.getElementById('modalArtigo');
+
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modalArtigo';
+        modal.className = 'modal-artigo';
+
+        document.body.appendChild(modal);
+    }
+
+    const autores = opcoes.autores.map(autor => `
+        <option value="${autor.id}"
+            ${artigo.autorId === autor.id ? 'selected' : ''}>
+            ${escaparHTML(autor.nome)}
+        </option>
+    `).join('');
+
+    const categorias = opcoes.categorias.map(categoria => `
+        <option value="${categoria.id}"
+            ${artigo.categoriaId === categoria.id ? 'selected' : ''}>
+            ${escaparHTML(categoria.nome)}
+        </option>
+    `).join('');
+
+    const produtos = opcoes.produtos.map(produto => `
+        <option value="${produto.id}"
+            ${artigo.produtoId === produto.id ? 'selected' : ''}>
+            ${escaparHTML(produto.nome)} (${escaparHTML(produto.codigo)})
+        </option>
+    `).join('');
+
+    const tags = (artigo.tags || [])
+        .map(item => item.tag?.nome)
+        .filter(Boolean)
+        .join(', ');
+
+    modal.innerHTML = `
+        <div class="modal-conteudo">
+
+            <button class="modal-fechar" id="fecharModal">
+                Cancelar
+            </button>
+
+            <span class="etiqueta">GERENCIAMENTO DE CONTEÚDO</span>
+
+            <h2>Editar artigo</h2>
+
+            <form id="formularioEdicao" class="formulario-edicao">
+
+                <div class="campo-formulario">
+                    <label for="editarTitulo">Título *</label>
+                    <input
+                        type="text"
+                        id="editarTitulo"
+                        value="${escaparHTML(artigo.titulo)}"
+                        required
+                    >
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="editarResumo">Resumo</label>
+                    <textarea
+                        id="editarResumo"
+                    >${escaparHTML(artigo.resumo || '')}</textarea>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="editarConteudo">Conteúdo *</label>
+                    <textarea
+                        id="editarConteudo"
+                        required
+                    >${escaparHTML(artigo.conteudo || '')}</textarea>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="editarAutor">Autor *</label>
+                    <select id="editarAutor" required>
+                        ${autores}
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="editarCategoria">Categoria *</label>
+                    <select id="editarCategoria" required>
+                        ${categorias}
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="editarProduto">Produto relacionado</label>
+                    <select id="editarProduto">
+                        <option value="">Nenhum produto</option>
+                        ${produtos}
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="editarTags">Tags</label>
+                    <input
+                        type="text"
+                        id="editarTags"
+                        value="${escaparHTML(tags)}"
+                        placeholder="Ex.: manutenção, freios, segurança"
+                    >
+                </div>
+
+                <div class="acoes-formulario">
+                    <button type="button" class="btn-cancelar" id="cancelarEdicao">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn-salvar">
+                        Salvar alterações
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    `;
+
+    modal.style.display = 'flex';
+
+    document.getElementById('fecharModal')
+        .addEventListener('click', fecharModal);
+
+    document.getElementById('cancelarEdicao')
+        .addEventListener('click', fecharModal);
+
+    document.getElementById('formularioEdicao')
+        .addEventListener('submit', evento => {
+            evento.preventDefault();
+            salvarEdicao(artigo.id);
+        });
+
+    modal.onclick = function(evento) {
+        if (evento.target === modal) {
+            fecharModal();
+        }
+    };
+}
+
+// SALVAR EDIÇÃO DO ARTIGO
+async function salvarEdicao(id) {
+    const btnSalvar = document.querySelector('.btn-salvar');
+
+    const dados = {
+        titulo: document.getElementById('editarTitulo').value.trim(),
+        resumo: document.getElementById('editarResumo').value.trim(),
+        conteudo: document.getElementById('editarConteudo').value.trim(),
+        autorId: Number(document.getElementById('editarAutor').value),
+        categoriaId: Number(document.getElementById('editarCategoria').value),
+        produtoId: document.getElementById('editarProduto').value
+            ? Number(document.getElementById('editarProduto').value)
+            : null,
+        tags: document.getElementById('editarTags').value
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(Boolean)
+    };
+
+    if (!dados.titulo || !dados.conteudo ||
+        !dados.autorId || !dados.categoriaId) {
+        alert('Preencha todos os campos obrigatórios.');
+        return;
+    }
+
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = 'Salvando...';
+
+    try {
+        const resposta = await fetch(`${API_URL}/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.mensagem || 'Não foi possível atualizar o artigo.'
+            );
+        }
+
+        fecharModal();
+        await carregarArtigos();
+
+        alert('Artigo atualizado com sucesso!');
+
+    } catch (erro) {
+        console.error('Erro ao salvar edição:', erro);
+        alert(erro.message || 'Erro ao atualizar o artigo.');
+
+    } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = 'Salvar alterações';
+    }
+}
+
 // ABRIR DETALHES DO ARTIGO
 async function abrirArtigo(id) {
     try {
