@@ -6,6 +6,7 @@ const autenticacao = require('../middlewares/autenticacao');
 
 const {
     listarArtigos,
+    listarTodosArtigosAdmin,
     buscarArtigo,
     criarArtigo,
     editarArtigo,
@@ -19,6 +20,16 @@ const {
 // ROTAS PÚBLICAS
 router.get('/opcoes', listarOpcoesArtigo);
 router.get('/', listarArtigos);
+
+// ROTAS EXCLUSIVAS PARA ADMINISTRADORES
+router.get(
+    '/admin/todos',
+    autenticacao.verificarAutenticacao,
+    autenticacao.verificarAdministrador,
+    listarTodosArtigosAdmin
+);
+
+// ROTAS PÚBLICAS
 router.get('/:id', buscarArtigo);
 
 // ROTAS EXCLUSIVAS PARA ADMINISTRADORES

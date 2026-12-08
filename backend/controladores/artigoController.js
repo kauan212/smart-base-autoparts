@@ -1,6 +1,6 @@
 const prisma = require('../prismaClient');
 
-// LISTAR E PESQUISAR ARTIGOS
+// LISTAR E PESQUISAR ARTIGOS PUBLICADOS
 async function listarArtigos(req, res) {
     try {
         const {
@@ -74,6 +74,88 @@ async function listarArtigos(req, res) {
 
     } catch (erro) {
         console.error('Erro ao listar artigos:', erro);
+        res.status(500).json({
+            mensagem: 'Erro ao consultar artigos.'
+        });
+    }
+}
+
+// LISTAR TODOS OS ARTIGOS PARA ADMINISTRADORES
+async function listarTodosArtigosAdmin(req, res) {
+    try {
+        const {
+            busca,
+            status,
+            pagina = 1,
+            limite = 10
+        } = req.query;
+
+        const numeroPagina = Math.max(1, Number(pagina));
+        const quantidade = Math.min(100, Math.max(1, Number(limite)));
+
+        const filtros = {};
+
+        if (busca) {
+            filtros.OR = [
+                { titulo: { contains: busca, mode: 'insensitive' } },
+                { resumo: { contains: busca, mode: 'insensitive' } },
+                { conteudo: { contains: busca, mode: 'insensitive' } }
+            ];
+        }
+
+        if (status) {
+            const statusValidos = ['RASCUNHO', 'PUBLICADO', 'ARQUIVADO'];
+
+            if (!statusValidos.includes(status)) {
+                return res.status(400).json({
+                    mensagem: 'Status inválido.'
+                });
+            }
+
+            filtros.status = status;
+        }
+
+        const [artigos, total] = await prisma.$transaction([
+            prisma.artigoConhecimento.findMany({
+                where: filtros,
+                include: {
+                    categoria: true,
+                    autor: {
+                        select: {
+                            id: true,
+                            nome: true
+                        }
+                    },
+                    produto: true,
+                    tags: {
+                        include: {
+                            tag: true
+                        }
+                    }
+                },
+                orderBy: {
+                    criadoEm: 'desc'
+                },
+                skip: (numeroPagina - 1) * quantidade,
+                take: quantidade
+            }),
+
+            prisma.artigoConhecimento.count({
+                where: filtros
+            })
+        ]);
+
+        res.json({
+            total,
+            pagina: numeroPagina,
+            limite: quantidade,
+            totalPaginas: Math.ceil(total / quantidade),
+            artigos
+        });
+
+    } catch (erro) {
+        console.error('Erro ao listar artigos para administração:', erro);
+
         res.status(500).json({
             mensagem: 'Erro ao consultar artigos.'
         });
@@ -369,6 +451,7 @@ async function excluirArtigo(req, res) {
 
 module.exports = {
     listarArtigos,
+    listarTodosArtigosAdmin,
     buscarArtigo,
     criarArtigo,
     editarArtigo,
