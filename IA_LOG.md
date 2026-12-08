@@ -42,6 +42,51 @@ A IA foi utilizada como ferramenta de apoio técnico e educacional, auxiliando n
 - Organização do registro de utilização de IA.
 - Orientação para documentar a arquitetura e o modelo de dados.
 
+### 2.7. Evolução da interface e implementação de filtros
+
+Após a primeira versão do projeto, foi realizada uma análise das funcionalidades existentes com o objetivo de identificar melhorias.
+
+Durante essa análise, foi identificada uma oportunidade de melhoria na interface de consulta de artigos: embora a API já oferecesse suporte a filtros por categoria e produto, esses recursos ainda não estavam disponíveis visualmente para o usuário.
+
+A partir dessa identificação, foram realizadas as seguintes atividades com apoio da IA:
+
+- Análise da estrutura HTML, JavaScript e CSS da interface.
+- Verificação dos recursos de filtragem já disponíveis na API.
+- Orientação para implementação dos campos de seleção de categoria e produto.
+- Integração dos filtros com os parâmetros já existentes na API.
+- Implementação da opção de limpar os filtros.
+- Adequação visual dos novos componentes e da responsividade da interface.
+
+Após a implementação, foram realizados testes manuais para verificar o funcionamento dos filtros individualmente, em conjunto, a limpeza dos campos e a manutenção dos filtros durante a navegação entre páginas.
+
+### 2.8. Exemplos representativos de solicitações à IA
+
+Os exemplos abaixo representam solicitações realizadas durante o processo de evolução do projeto. Foram organizados de forma resumida, sem reproduzir integralmente o histórico das conversas.
+
+**Exemplo 1 — Análise da estrutura existente**
+
+Solicitação: analisar os arquivos do projeto para identificar oportunidades de melhoria, considerando a estrutura atual do banco de dados, backend e frontend.
+
+Contribuição da IA: revisão dos arquivos apresentados e identificação de funcionalidades que poderiam ser aprimoradas sem necessidade de alterações desnecessárias na estrutura do banco.
+
+**Exemplo 2 — Implementação dos filtros**
+
+Solicitação: orientar a implementação de filtros por categoria e produto na interface, aproveitando os recursos que já existiam na API.
+
+Contribuição da IA: fornecimento de orientações e trechos de código para integração dos campos HTML com as consultas JavaScript e aplicação de estilos CSS.
+
+**Exemplo 3 — Testes e validação**
+
+Solicitação: orientar a realização de testes para verificar se os filtros implementados estavam funcionando corretamente.
+
+Contribuição da IA: organização de testes individuais e combinados, incluindo limpeza dos filtros e funcionamento da paginação.
+
+**Exemplo 4 — Versionamento**
+
+Solicitação: orientar a revisão das alterações e o registro da melhoria no Git e GitHub.
+
+Contribuição da IA: orientação para conferência dos arquivos modificados, preparação dos arquivos, criação do commit e publicação no repositório remoto.
+
 ## 3. Ferramentas e tecnologias utilizadas
 
 Durante o desenvolvimento, foram utilizadas as seguintes tecnologias e ferramentas:
