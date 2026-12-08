@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel administrativo Smart-Base AutoParts">
+    <title>Administração | Smart-Base AutoParts</title>
+    <link rel="stylesheet" href="css/smartbase.css">
+    <link rel="stylesheet" href="css/admin-smartbase.css">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-conteudo">
+            <a href="smart-base.html" class="marca">
+                <span class="marca-simbolo">SB</span>
+                <span>
+                    <strong>SMART-BASE</strong>
+                    <small>AUTOPARTS</small>
+                </span>
+            </a>
+
+            <nav class="navegacao">
+                <a href="smart-base.html">Página pública</a>
+                <a href="admin-smartbase.html" class="ativo">Administração</a>
+            </nav>
+
+            <button id="btnSair" class="btn-sair" type="button">
+                Sair
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="admin-apresentacao">
+            <div class="admin-apresentacao-conteudo">
+                <span class="etiqueta">GERENCIAMENTO DA BASE DE CONHECIMENTO</span>
+
+                <h1>Painel administrativo</h1>
+
+                <p>
+                    Gerencie artigos, conteúdos técnicos e publicações
+                    da Smart-Base AutoParts.
+                </p>
+
+                <div class="admin-acoes-topo">
+                    <a href="cadastro-artigo.html" class="btn-novo-artigo">
+                        + Novo artigo
+                    </a>
+
+                    <span id="totalArtigosAdmin">
+                        Carregando artigos...
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-conteudo">
+
+            <div class="admin-cabecalho">
+                <div>
+                    <span class="etiqueta">ACERVO COMPLETO</span>
+                    <h2>Gerenciar artigos</h2>
+                    <p>
+                        Consulte, edite, publique, arquive ou exclua artigos.
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-filtros">
+
+                <div class="campo-formulario">
+                    <label for="campoBuscaAdmin">Pesquisar artigo</label>
+                    <input
+                        type="search"
+                        id="campoBuscaAdmin"
+                        placeholder="Digite o título ou assunto..."
+                    >
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="filtroStatus">Filtrar por status</label>
+                    <select id="filtroStatus">
+                        <option value="">Todos os status</option>
+                        <option value="RASCUNHO">Rascunhos</option>
+                        <option value="PUBLICADO">Publicados</option>
+                        <option value="ARQUIVADO">Arquivados</option>
+                    </select>
+                </div>
+
+                <button id="btnPesquisarAdmin" class="btn-pesquisar-admin">
+                    Pesquisar
+                </button>
+
+                <button id="btnLimparAdmin" class="btn-limpar-admin">
+                    Limpar
+                </button>
+
+            </div>
+
+            <div id="mensagemAdmin" class="mensagem">
+                Carregando artigos...
+            </div>
+
+            <div id="listaArtigosAdmin" class="lista-artigos">
+            </div>
+
+            <div class="paginacao">
+                <button id="paginaAnteriorAdmin" disabled>
+                    Anterior
+                </button>
+
+                <span id="informacaoPaginaAdmin">
+                    Página 1
+                </span>
+
+                <button id="proximaPaginaAdmin" disabled>
+                    Próxima
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <strong>SMART-BASE AUTOPARTS</strong>
+        <span>Painel administrativo — Gerenciamento da base de conhecimento</span>
+    </footer>
+
+    <script src="js/admin-smartbase.js"></script>
+</body>
+</html>
