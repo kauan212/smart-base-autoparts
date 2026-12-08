@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mensagem.style.color = 'green';
 
             setTimeout(() => {
-                window.location.href = 'index.html';
+                window.location.href = 'smart-base.html';
             }, 1500);
 
         } catch (erro) {

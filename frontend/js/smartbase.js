@@ -1,5 +1,28 @@
 ﻿const API_URL = '/api/artigos';
 
+// EXIBIR ACESSO AO PAINEL SOMENTE PARA ADMINISTRADORES
+function verificarUsuarioAdmin() {
+    const linkPainel = document.getElementById('linkPainelAdmin');
+    const token = localStorage.getItem('token');
+    const usuarioSalvo = localStorage.getItem('usuario');
+
+    if (!linkPainel || !token || !usuarioSalvo) {
+        return;
+    }
+
+    try {
+        const usuario = JSON.parse(usuarioSalvo);
+
+        if (usuario.tipo === 'admin') {
+            linkPainel.hidden = false;
+        }
+
+    } catch (erro) {
+        console.error('Erro ao verificar usuário:', erro);
+        linkPainel.hidden = true;
+    }
+}
+
 let paginaAtual = 1;
 let totalPaginas = 1;
 let buscaAtual = '';
@@ -616,6 +639,7 @@ async function verificarStatusServidor() {
 }
 
 // CARREGAMENTO INICIAL
+verificarUsuarioAdmin();
 carregarOpcoesFiltros();
 carregarArtigos();
 verificarStatusServidor();
