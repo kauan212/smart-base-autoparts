@@ -23,6 +23,33 @@ function verificarUsuarioAdmin() {
     }
 }
 
+// CONFIGURAR BOTÃO SAIR
+function configurarBotaoSair() {
+    const btnSair = document.getElementById('btnSairSmartbase');
+    const token = localStorage.getItem('token');
+    const usuarioSalvo = localStorage.getItem('usuario');
+
+    if (!btnSair || !token || !usuarioSalvo) {
+        return;
+    }
+
+    try {
+        JSON.parse(usuarioSalvo);
+
+        btnSair.hidden = false;
+
+        btnSair.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+
+            window.location.href = 'smart-base.html';
+        });
+
+    } catch (erro) {
+        console.error('Erro ao configurar botão Sair:', erro);
+    }
+}
+
 let paginaAtual = 1;
 let totalPaginas = 1;
 let buscaAtual = '';
@@ -640,6 +667,7 @@ async function verificarStatusServidor() {
 
 // CARREGAMENTO INICIAL
 verificarUsuarioAdmin();
+configurarBotaoSair();
 carregarOpcoesFiltros();
 carregarArtigos();
 verificarStatusServidor();
