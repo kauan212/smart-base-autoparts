@@ -218,7 +218,8 @@ async function criarArtigo(req, res) {
             autorId,
             categoriaId,
             produtoId,
-            tags = []
+            tags = [],
+            status = 'RASCUNHO'
         } = req.body;
 
         if (!titulo || !conteudo || !autorId || !categoriaId) {
@@ -230,6 +231,14 @@ async function criarArtigo(req, res) {
         if (!Array.isArray(tags)) {
             return res.status(400).json({
                 mensagem: 'As tags devem ser enviadas em uma lista.'
+            });
+        }
+
+        const statusValidos = ['RASCUNHO', 'PUBLICADO', 'ARQUIVADO'];
+
+        if (!statusValidos.includes(status)) {
+            return res.status(400).json({
+                mensagem: 'Status do artigo inválido.'
             });
         }
 
@@ -262,7 +271,7 @@ async function criarArtigo(req, res) {
                     autorId: Number(autorId),
                     categoriaId: Number(categoriaId),
                     produtoId: produtoId ? Number(produtoId) : null,
-                    status: 'PUBLICADO',
+                    status,
 
                     tags: {
                         create: tagsCadastradas.map(tag => ({
