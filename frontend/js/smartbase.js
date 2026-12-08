@@ -407,6 +407,42 @@ async function salvarEdicao(id) {
     }
 }
 
+// EXCLUIR ARTIGO
+async function excluirArtigo(id) {
+    const confirmar = confirm(
+        'Tem certeza de que deseja excluir este artigo?\n\nEssa ação não poderá ser desfeita.'
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+        const resposta = await fetch(`${API_URL}/${id}`, {
+            method: 'DELETE'
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.mensagem || 'Não foi possível excluir o artigo.'
+            );
+        }
+
+        await carregarArtigos();
+
+        alert('Artigo excluído com sucesso!');
+
+    } catch (erro) {
+        console.error('Erro ao excluir artigo:', erro);
+
+        alert(
+            erro.message || 'Ocorreu um erro ao excluir o artigo.'
+        );
+    }
+}
+
 // ABRIR DETALHES DO ARTIGO
 async function abrirArtigo(id) {
     try {
