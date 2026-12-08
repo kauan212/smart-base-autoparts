@@ -6,9 +6,9 @@
 
 O Smart-Base AutoParts é um sistema de gerenciamento e recuperação de informações técnicas automotivas. Seu objetivo é organizar conhecimentos relacionados a produtos, componentes, veículos, aplicações e procedimentos de manutenção.
 
-A aplicação possui uma API REST desenvolvida em Node.js e Express, com persistência de dados no PostgreSQL por meio do Prisma ORM. Também conta com uma interface web para consulta e cadastro de artigos técnicos, além de funcionalidades de gerenciamento de artigos em desenvolvimento.
+A aplicação possui uma API REST desenvolvida em Node.js e Express, com persistência de dados no PostgreSQL por meio do Prisma ORM. Também conta com uma interface web para consulta de artigos técnicos e um painel administrativo para cadastro, edição, exclusão e gerenciamento de publicações.
 
-O projeto foi desenvolvido como trabalho acadêmico da disciplina de Banco de Dados II.
+O projeto foi desenvolvido individualmente como trabalho acadêmico da disciplina de Banco de Dados II.
 
 ## 2. Tecnologias utilizadas
 
@@ -27,9 +27,10 @@ O projeto utiliza uma arquitetura organizada em camadas:
 
 - **Rotas:** definem os endpoints disponíveis na API.
 - **Controladores:** concentram a lógica de processamento das requisições.
+- **Middlewares:** realizam verificações de autenticação e autorização.
 - **Prisma Client:** realiza a comunicação entre a aplicação e o banco de dados.
 - **PostgreSQL:** armazena as informações da aplicação.
-- **Frontend:** disponibiliza uma interface web para consulta e cadastro de artigos.
+- **Frontend:** disponibiliza interfaces para consulta pública e gerenciamento administrativo dos artigos.
 
 ## 4. Modelagem do banco de dados
 
@@ -107,15 +108,19 @@ smart-base-autoparts/
 │
 ├── frontend/
 │   ├── css/
+│   │   ├── admin-smartbase.css
 │   │   ├── cadastro-artigo.css
 │   │   └── smartbase.css
 │   │
 │   ├── js/
+│   │   ├── admin-smartbase.js
 │   │   ├── cadastro-artigo.js
 │   │   └── smartbase.js
 │   │
+│   ├── admin-smartbase.html
+│   ├── cadastro-artigo.html
 │   ├── smart-base.html
-│   └── cadastro-artigo.html
+│   └── index.html
 │
 ├── docs/
 │   ├── DER.md
@@ -129,7 +134,7 @@ smart-base-autoparts/
 
 ## 7. Funcionalidades
 
-### 7.1. Consulta de artigos
+### 7.1. Consulta pública de artigos
 
 A interface principal permite:
 
@@ -142,6 +147,9 @@ A interface principal permite:
 - Consultar informações detalhadas.
 - Visualizar categorias, autores, produtos e tags.
 - Navegar pelos resultados utilizando paginação, mantendo os filtros selecionados.
+- Visualizar o estado de disponibilidade do servidor.
+
+A interface pública apresenta somente artigos publicados.
 
 ### 7.2. Cadastro de artigos
 
@@ -152,27 +160,48 @@ A interface de cadastro permite:
 - Selecionar uma categoria.
 - Vincular um produto, quando necessário.
 - Informar tags separadas por vírgulas.
-- Cadastrar o artigo diretamente na base de dados.
+- Definir o status do artigo:
+  - RASCUNHO;
+  - PUBLICADO;
+  - ARQUIVADO.
 
-Os artigos cadastrados são publicados imediatamente. A interface apresenta mensagens de sucesso ou erro e informa o ID do artigo criado.
+O cadastro utiliza autenticação de administrador e registra as informações diretamente no banco de dados.
 
-### 7.3. Gerenciamento de artigos
+A interface apresenta mensagens de sucesso ou erro para orientar o usuário durante a operação.
 
-A API também disponibiliza operações para edição e exclusão de artigos:
+### 7.3. Painel administrativo
 
-- Atualização dos dados de um artigo existente.
-- Alteração de título, resumo e conteúdo.
-- Atualização de autor, categoria e produto relacionado.
-- Substituição das tags associadas ao artigo.
-- Exclusão de artigos cadastrados.
+O sistema possui um painel administrativo específico para gerenciamento dos artigos.
 
-As operações de edição e exclusão já estão implementadas e foram testadas no backend.
+Entre suas funcionalidades estão:
 
-A interface principal também apresenta botões de edição e exclusão nos cartões dos artigos. A integração desses botões com os respectivos formulários e ações ainda está em desenvolvimento.
+- Listar todos os artigos cadastrados.
+- Consultar artigos independentemente do status.
+- Filtrar artigos por status.
+- Visualizar informações dos artigos.
+- Editar artigos existentes.
+- Alterar o status de publicação.
+- Atualizar categorias, autores, produtos e tags.
+- Excluir artigos cadastrados.
+- Navegar pelos resultados utilizando paginação.
 
-### 7.4. Monitoramento do servidor
+O painel é restrito a usuários administradores, com verificações de autenticação e autorização realizadas no backend.
 
-A interface apresenta um indicador visual do estado do servidor, realizando verificações periódicas para informar se a aplicação está online ou indisponível.
+### 7.4. Autenticação e autorização
+
+O sistema utiliza autenticação baseada em tokens JWT.
+
+As funcionalidades administrativas exigem um token válido e permissão de administrador.
+
+As verificações são realizadas por middlewares no backend, impedindo que usuários sem autorização executem operações administrativas diretamente pela API.
+
+O acesso público à consulta de artigos publicados permanece disponível sem necessidade de login.
+
+### 7.5. Monitoramento do servidor
+
+A interface apresenta um indicador visual do estado do servidor, realizando verificações periódicas por meio do endpoint `/api/status`.
+
+O indicador informa se a aplicação está online ou indisponível.
 
 ## 8. Requisitos para execução
 
@@ -221,9 +250,9 @@ npm install
 
 Criar o arquivo `.env` a partir do modelo `.env.example`.
 
-Configurar a variável `DATABASE_URL` com os dados de conexão do PostgreSQL.
+Configurar as variáveis de ambiente conforme o arquivo .env.example, incluindo DATABASE_URL, responsável pela conexão com o PostgreSQL, e JWT_SECRET, utilizada para assinatura e validação dos tokens JWT. Recomenda-se utilizar uma chave secreta própria, forte e aleatória.
 
-Exemplo:
+Exemplo de conexão:
 
 ```env
 DATABASE_URL="postgresql://smartbase:smartbase123@localhost:5432/smartbase?schema=public"
@@ -233,7 +262,7 @@ Não publicar o arquivo `.env` no GitHub.
 
 ### 9.4. Aplicar as migrações
 
-Com o PostgreSQL em execução e a variável de ambiente configurada:
+Com o PostgreSQL em execução e as variáveis de ambiente configuradas:
 
 ```bash
 npx prisma migrate deploy
@@ -265,7 +294,7 @@ Ou:
 npm start
 ```
 
-A API e a interface web estarão disponíveis por meio do servidor local.
+A API e as interfaces web estarão disponíveis por meio do servidor local.
 
 ## 10. Acesso à aplicação
 
@@ -273,10 +302,14 @@ Com o servidor em execução, utilizar os seguintes endereços:
 
 | Recurso | Endereço |
 |---|---|
-| Página principal | `http://localhost:3000/smart-base.html` |
+| Página inicial da Smart-Base | `http://localhost:3000` |
+| Consulta pública de artigos | `http://localhost:3000/smart-base.html` |
 | Cadastro de artigos | `http://localhost:3000/cadastro-artigo.html` |
+| Painel administrativo | `http://localhost:3000/admin-smartbase.html` |
+| E-commerce original | `http://localhost:3000/index.html` |
 | API de artigos | `http://localhost:3000/api/artigos` |
 | Opções para cadastro e filtros | `http://localhost:3000/api/artigos/opcoes` |
+| Status do servidor | `http://localhost:3000/api/status` |
 
 ## 11. Endpoints da API
 
@@ -336,7 +369,7 @@ Exemplo:
 GET /api/artigos/2
 ```
 
-Retorna os dados do artigo e seus relacionamentos.
+Retorna os dados do artigo e seus relacionamentos, desde que esteja publicado.
 
 Caso o artigo não seja encontrado ou não esteja publicado, a API retorna HTTP 404.
 
@@ -350,6 +383,8 @@ Retorna os autores, categorias e produtos disponíveis para preenchimento do for
 
 **POST** `/api/artigos`
 
+Operação restrita a administradores autenticados.
+
 Exemplo de corpo JSON:
 
 ```json
@@ -360,6 +395,7 @@ Exemplo de corpo JSON:
   "autorId": 1,
   "categoriaId": 1,
   "produtoId": 1,
+  "status": "RASCUNHO",
   "tags": [
     "Manutenção",
     "Prevenção",
@@ -368,101 +404,6 @@ Exemplo de corpo JSON:
 }
 ```
 
-O cadastro utiliza transação para registrar o artigo e suas tags.
+A requisição deve incluir um token JWT válido no cabeçalho `Authorization`, utilizando o formato Bearer.
 
-As tags existentes são reutilizadas e as novas são cadastradas automaticamente.
-
-Em caso de sucesso, a API retorna HTTP 201 e os dados do artigo cadastrado.
-
-### Editar artigo
-
-**PUT** `/api/artigos/:id`
-
-Permite atualizar os dados de um artigo existente, incluindo:
-
-- Título.
-- Resumo.
-- Conteúdo.
-- Autor.
-- Categoria.
-- Produto relacionado.
-- Tags associadas.
-
-A operação utiliza transação para atualizar o artigo e seus relacionamentos com as tags.
-
-### Excluir artigo
-
-**DELETE** `/api/artigos/:id`
-
-Permite excluir um artigo existente pelo seu ID.
-
-Em caso de sucesso, retorna uma mensagem confirmando a exclusão.
-
-Caso o artigo não seja encontrado, a API retorna HTTP 404.
-
-### Consultar status do servidor
-
-**GET** `/api/status`
-
-Disponibiliza informações sobre o estado do servidor para atualização do indicador de disponibilidade na interface.
-
-## 12. Dados fictícios
-
-O script de população inicial contempla:
-
-| Registro | Quantidade inicial |
-|---|---:|
-| Usuários | 5 |
-| Categorias | 10 |
-| Produtos | 30 |
-| Veículos | 15 |
-| Aplicações veiculares | 60 |
-| Tags | 20 |
-| Artigos técnicos | 1.000 |
-| Relacionamentos entre artigos e tags | 3.000 |
-
-Os dados são fictícios e destinados à utilização acadêmica e à validação das funcionalidades.
-
-## 13. Verificação do banco de dados
-
-Para conferir a quantidade de registros armazenados, executar na pasta `backend`:
-
-```bash
-node verificar-banco.js
-```
-
-Para validar o schema:
-
-```bash
-npx prisma validate
-```
-
-Para verificar o estado das migrações:
-
-```bash
-npx prisma migrate status
-```
-
-## 14. Controle de versão
-
-O projeto utiliza Git para controle de versão e GitHub para armazenamento remoto do código-fonte.
-
-Repositório:
-
-https://github.com/kauan212/smart-base-autoparts
-
-## 15. Registro de utilização de inteligência artificial
-
-O arquivo `IA_LOG.md` apresenta o registro da utilização de ferramentas de inteligência artificial durante o desenvolvimento, incluindo apoio no planejamento, implementação, documentação e testes.
-
-## 16. Documentação da evolução
-
-O arquivo `docs/EVOLUCAO_FILTROS.md` apresenta o registro da melhoria dos filtros de pesquisa, incluindo o contexto, as alterações realizadas e os testes de validação.
-
-## 17. Considerações finais
-
-O Smart-Base AutoParts demonstra a aplicação de conceitos de modelagem relacional, integridade referencial, persistência de dados, arquitetura de APIs REST e utilização avançada do Prisma ORM.
-
-A solução foi desenvolvida com foco na organização e recuperação de informações técnicas automotivas, permitindo consultas, filtros, paginação, cadastro, edição e exclusão de artigos.
-
-O projeto integra banco de dados relacional, operações transacionais, relacionamentos entre entidades e uma interface web para facilitar a utilização da base de conhecimento.
+O cadastro utiliza transação para registrar
