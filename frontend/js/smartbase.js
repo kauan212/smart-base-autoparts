@@ -15,6 +15,8 @@ const totalArtigos = document.getElementById('totalArtigos');
 const informacaoPagina = document.getElementById('informacaoPagina');
 const paginaAnterior = document.getElementById('paginaAnterior');
 const proximaPagina = document.getElementById('proximaPagina');
+const statusServidor = document.getElementById('statusServidor');
+const statusPonto = document.getElementById('statusPonto');
 
 // CARREGAR OPÇÕES DOS FILTROS
 async function carregarOpcoesFiltros() {
@@ -143,10 +145,33 @@ function criarCartao(artigo) {
             <span>${escaparHTML(autor)}</span>
             <span>Consultar artigo →</span>
         </div>
+
+        <div class="acoes-artigo">
+            <button class="btn-editar" type="button">
+                Editar
+            </button>
+
+            <button class="btn-excluir" type="button">
+                Excluir
+            </button>
+        </div>
     `;
 
     cartao.addEventListener('click', () => {
         abrirArtigo(artigo.id);
+    });
+
+    const btnEditar = cartao.querySelector('.btn-editar');
+    const btnExcluir = cartao.querySelector('.btn-excluir');
+
+    btnEditar.addEventListener('click', evento => {
+        evento.stopPropagation();
+        editarArtigo(artigo.id);
+    });
+
+    btnExcluir.addEventListener('click', evento => {
+        evento.stopPropagation();
+        excluirArtigo(artigo.id);
     });
 
     return cartao;
@@ -222,11 +247,19 @@ function exibirDetalhes(artigo) {
 
     document.getElementById('fecharModal').addEventListener('click', fecharModal);
 
-    modal.addEventListener('click', function(evento) {
+    modal.onclick = function(evento) {
         if (evento.target === modal) {
             fecharModal();
         }
-    });
+    };
+
+}
+
+// FECHAR MODAL COM ESC
+function fecharComEsc(evento) {
+    if (evento.key === 'Escape') {
+        fecharModal();
+    }
 }
 
 function fecharModal() {
@@ -296,6 +329,60 @@ proximaPagina.addEventListener('click', () => {
     }
 });
 
+// VERIFICAR STATUS DO SERVIDOR
+async function verificarStatusServidor() {
+    statusServidor.classList.remove('offline');
+    statusServidor.classList.add('verificando');
+
+    statusServidor.innerHTML = `
+        <span class="status-ponto"></span>
+        Verificando servidor...
+    `;
+
+    try {
+        const resposta = await fetch('/api/status', {
+            cache: 'no-store'
+        });
+
+        if (!resposta.ok) {
+            throw new Error('Servidor indisponível');
+        }
+
+        const dados = await resposta.json();
+
+        if (dados.status !== 'online') {
+            throw new Error('Servidor indisponível');
+        }
+
+        statusServidor.innerHTML = `
+            <span class="status-ponto"></span>
+            Sistema online
+        `;
+
+        statusServidor.classList.remove('offline', 'verificando');
+
+    } catch (erro) {
+        statusServidor.innerHTML = `
+            <span class="status-ponto"></span>
+            Sistema offline
+        `;
+
+        statusServidor.classList.remove('verificando');
+        statusServidor.classList.add('offline');
+    }
+}
+
 // CARREGAMENTO INICIAL
 carregarOpcoesFiltros();
 carregarArtigos();
+verificarStatusServidor();
+
+// VERIFICAR STATUS A CADA 15 SEGUNDOS
+setInterval(verificarStatusServidor, 15000);
+
+// FECHAR MODAL COM ESC
+document.addEventListener('keydown', function(evento) {
+    if (evento.key === 'Escape') {
+        fecharModal();
+    }
+});

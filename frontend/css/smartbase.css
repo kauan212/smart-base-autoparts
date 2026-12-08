@@ -121,6 +121,18 @@ input {
     box-shadow: 0 0 10px var(--verde);
 }
 
+/* ESTADOS DO SERVIDOR */
+
+.status-servidor.offline .status-ponto {
+    background: #ef4444;
+    box-shadow: 0 0 10px #ef4444;
+}
+
+.status-servidor.verificando .status-ponto {
+    background: #facc15;
+    box-shadow: 0 0 10px #facc15;
+}
+
 .apresentacao {
     background:
         radial-gradient(ellipse at 75% 35%, rgba(79, 140, 255, 0.16), transparent 45%),
@@ -602,5 +614,45 @@ input {
 
 .modal-conteudo::-webkit-scrollbar-thumb:hover {
     background: #5b75a0;
+}
+
+/* AÇÕES DOS ARTIGOS */
+
+.acoes-artigo {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.acoes-artigo button {
+    flex: 1;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-editar {
+    background: rgba(79, 140, 255, 0.12);
+    border: 1px solid var(--azul);
+    color: #83aaff;
+}
+
+.btn-editar:hover {
+    background: var(--azul);
+    color: white;
+}
+
+.btn-excluir {
+    background: rgba(239, 68, 68, 0.10);
+    border: 1px solid #ef4444;
+    color: #f87171;
+}
+
+.btn-excluir:hover {
+    background: #ef4444;
+    color: white;
 }
 

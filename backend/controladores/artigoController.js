@@ -216,8 +216,161 @@ async function criarArtigo(req, res) {
     }
 }
 
+// EDITAR ARTIGO COM TAGS
+async function editarArtigo(req, res) {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensagem: 'ID do artigo inválido.'
+            });
+        }
+
+        const {
+            titulo,
+            resumo,
+            conteudo,
+            autorId,
+            categoriaId,
+            produtoId,
+            tags
+        } = req.body;
+
+        if (!titulo || !conteudo || !autorId || !categoriaId) {
+            return res.status(400).json({
+                mensagem: 'Título, conteúdo, autor e categoria são obrigatórios.'
+            });
+        }
+
+        if (tags !== undefined && !Array.isArray(tags)) {
+            return res.status(400).json({
+                mensagem: 'As tags devem ser enviadas em uma lista.'
+            });
+        }
+
+        const artigoExistente = await prisma.artigoConhecimento.findUnique({
+            where: { id }
+        });
+
+        if (!artigoExistente) {
+            return res.status(404).json({
+                mensagem: 'Artigo não encontrado.'
+            });
+        }
+
+        const nomesTags = [
+            ...new Set(
+                (tags || [])
+                    .filter(tag => typeof tag === 'string')
+                    .map(tag => tag.trim())
+                    .filter(Boolean)
+            )
+        ];
+
+        const artigo = await prisma.$transaction(async (transacao) => {
+
+            const tagsCadastradas = await Promise.all(
+                nomesTags.map(nome =>
+                    transacao.tag.upsert({
+                        where: { nome },
+                        update: {},
+                        create: { nome }
+                    })
+                )
+            );
+
+            await transacao.artigoTag.deleteMany({
+                where: { artigoId: id }
+            });
+
+            return transacao.artigoConhecimento.update({
+                where: { id },
+                data: {
+                    titulo,
+                    resumo,
+                    conteudo,
+                    autorId: Number(autorId),
+                    categoriaId: Number(categoriaId),
+                    produtoId: produtoId ? Number(produtoId) : null,
+
+                    tags: {
+                        create: tagsCadastradas.map(tag => ({
+                            tag: {
+                                connect: { id: tag.id }
+                            }
+                        }))
+                    }
+                },
+                include: {
+                    categoria: true,
+                    autor: true,
+                    produto: true,
+                    tags: {
+                        include: {
+                            tag: true
+                        }
+                    }
+                }
+            });
+        });
+
+        res.json({
+            mensagem: 'Artigo atualizado com sucesso!',
+            artigo
+        });
+
+    } catch (erro) {
+        console.error('Erro ao editar artigo:', erro);
+
+        res.status(500).json({
+            mensagem: 'Erro ao atualizar artigo.'
+        });
+    }
+}
+
+// EXCLUIR ARTIGO
+async function excluirArtigo(req, res) {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensagem: 'ID do artigo inválido.'
+            });
+        }
+
+        const artigo = await prisma.artigoConhecimento.findUnique({
+            where: { id }
+        });
+
+        if (!artigo) {
+            return res.status(404).json({
+                mensagem: 'Artigo não encontrado.'
+            });
+        }
+
+        await prisma.artigoConhecimento.delete({
+            where: { id }
+        });
+
+        res.json({
+            mensagem: 'Artigo excluído com sucesso!'
+        });
+
+    } catch (erro) {
+        console.error('Erro ao excluir artigo:', erro);
+
+        res.status(500).json({
+            mensagem: 'Erro ao excluir artigo.'
+        });
+    }
+}
+
 module.exports = {
     listarArtigos,
     buscarArtigo,
-    criarArtigo
+    criarArtigo,
+    editarArtigo,
+    excluirArtigo
 };
