@@ -6,7 +6,7 @@
 
 O Smart-Base AutoParts é um sistema de gerenciamento e recuperação de informações técnicas automotivas. Seu objetivo é organizar conhecimentos relacionados a produtos, componentes, veículos, aplicações e procedimentos de manutenção.
 
-A aplicação possui uma API REST desenvolvida em Node.js e Express, com persistência de dados no PostgreSQL por meio do Prisma ORM. Também conta com uma interface web para consulta e cadastro de artigos técnicos.
+A aplicação possui uma API REST desenvolvida em Node.js e Express, com persistência de dados no PostgreSQL por meio do Prisma ORM. Também conta com uma interface web para consulta e cadastro de artigos técnicos, além de funcionalidades de gerenciamento de artigos em desenvolvimento.
 
 O projeto foi desenvolvido como trabalho acadêmico da disciplina de Banco de Dados II.
 
@@ -74,9 +74,9 @@ O projeto utiliza o Prisma ORM como abordagem principal de persistência, contem
 - Operações `upsert` para criação ou reutilização de tags.
 - Consultas relacionais utilizando `include` e `select`.
 
-As transações são utilizadas para executar conjuntamente a consulta paginada e a contagem de registros, além de garantir que o cadastro de artigos e suas respectivas tags sejam processados como uma operação transacional.
+As transações são utilizadas para executar conjuntamente a consulta paginada e a contagem de registros, além de garantir que o cadastro e a edição de artigos e suas respectivas tags sejam processados de maneira consistente.
 
-O cadastro utiliza operações `upsert` para reutilizar tags existentes ou criar novas, evitando duplicações.
+O cadastro e a edição utilizam operações `upsert` para reutilizar tags existentes ou criar novas, evitando duplicações.
 
 ## 6. Estrutura do projeto
 
@@ -155,6 +155,24 @@ A interface de cadastro permite:
 - Cadastrar o artigo diretamente na base de dados.
 
 Os artigos cadastrados são publicados imediatamente. A interface apresenta mensagens de sucesso ou erro e informa o ID do artigo criado.
+
+### 7.3. Gerenciamento de artigos
+
+A API também disponibiliza operações para edição e exclusão de artigos:
+
+- Atualização dos dados de um artigo existente.
+- Alteração de título, resumo e conteúdo.
+- Atualização de autor, categoria e produto relacionado.
+- Substituição das tags associadas ao artigo.
+- Exclusão de artigos cadastrados.
+
+As operações de edição e exclusão já estão implementadas e foram testadas no backend.
+
+A interface principal também apresenta botões de edição e exclusão nos cartões dos artigos. A integração desses botões com os respectivos formulários e ações ainda está em desenvolvimento.
+
+### 7.4. Monitoramento do servidor
+
+A interface apresenta um indicador visual do estado do servidor, realizando verificações periódicas para informar se a aplicação está online ou indisponível.
 
 ## 8. Requisitos para execução
 
@@ -255,7 +273,7 @@ Com o servidor em execução, utilizar os seguintes endereços:
 
 | Recurso | Endereço |
 |---|---|
-| Página inicial | `http://localhost:3000/smart-base.html` |
+| Página principal | `http://localhost:3000/smart-base.html` |
 | Cadastro de artigos | `http://localhost:3000/cadastro-artigo.html` |
 | API de artigos | `http://localhost:3000/api/artigos` |
 | Opções para cadastro e filtros | `http://localhost:3000/api/artigos/opcoes` |
@@ -356,6 +374,38 @@ As tags existentes são reutilizadas e as novas são cadastradas automaticamente
 
 Em caso de sucesso, a API retorna HTTP 201 e os dados do artigo cadastrado.
 
+### Editar artigo
+
+**PUT** `/api/artigos/:id`
+
+Permite atualizar os dados de um artigo existente, incluindo:
+
+- Título.
+- Resumo.
+- Conteúdo.
+- Autor.
+- Categoria.
+- Produto relacionado.
+- Tags associadas.
+
+A operação utiliza transação para atualizar o artigo e seus relacionamentos com as tags.
+
+### Excluir artigo
+
+**DELETE** `/api/artigos/:id`
+
+Permite excluir um artigo existente pelo seu ID.
+
+Em caso de sucesso, retorna uma mensagem confirmando a exclusão.
+
+Caso o artigo não seja encontrado, a API retorna HTTP 404.
+
+### Consultar status do servidor
+
+**GET** `/api/status`
+
+Disponibiliza informações sobre o estado do servidor para atualização do indicador de disponibilidade na interface.
+
 ## 12. Dados fictícios
 
 O script de população inicial contempla:
@@ -413,6 +463,6 @@ O arquivo `docs/EVOLUCAO_FILTROS.md` apresenta o registro da melhoria dos filtro
 
 O Smart-Base AutoParts demonstra a aplicação de conceitos de modelagem relacional, integridade referencial, persistência de dados, arquitetura de APIs REST e utilização avançada do Prisma ORM.
 
-A solução foi desenvolvida com foco na organização e recuperação de informações técnicas automotivas, permitindo consultas, filtros, paginação e cadastro de artigos relacionados a produtos, categorias, autores e tags.
+A solução foi desenvolvida com foco na organização e recuperação de informações técnicas automotivas, permitindo consultas, filtros, paginação, cadastro, edição e exclusão de artigos.
 
 O projeto integra banco de dados relacional, operações transacionais, relacionamentos entre entidades e uma interface web para facilitar a utilização da base de conhecimento.
