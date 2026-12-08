@@ -2,6 +2,8 @@
 
 const router = express.Router();
 
+const autenticacao = require('../middlewares/autenticacao');
+
 const {
     listarArtigos,
     buscarArtigo,
@@ -14,12 +16,31 @@ const {
     listarOpcoesArtigo
 } = require('../controladores/artigoOpcoesController');
 
-// ROTAS DE ARTIGOS
+// ROTAS PÚBLICAS
 router.get('/opcoes', listarOpcoesArtigo);
 router.get('/', listarArtigos);
 router.get('/:id', buscarArtigo);
-router.post('/', criarArtigo);
-router.put('/:id', editarArtigo);
-router.delete('/:id', excluirArtigo);
+
+// ROTAS EXCLUSIVAS PARA ADMINISTRADORES
+router.post(
+    '/',
+    autenticacao.verificarAutenticacao,
+    autenticacao.verificarAdministrador,
+    criarArtigo
+);
+
+router.put(
+    '/:id',
+    autenticacao.verificarAutenticacao,
+    autenticacao.verificarAdministrador,
+    editarArtigo
+);
+
+router.delete(
+    '/:id',
+    autenticacao.verificarAutenticacao,
+    autenticacao.verificarAdministrador,
+    excluirArtigo
+);
 
 module.exports = router;
