@@ -145,33 +145,10 @@ function criarCartao(artigo) {
             <span>${escaparHTML(autor)}</span>
             <span>Consultar artigo →</span>
         </div>
-
-        <div class="acoes-artigo">
-            <button class="btn-editar" type="button">
-                Editar
-            </button>
-
-            <button class="btn-excluir" type="button">
-                Excluir
-            </button>
-        </div>
     `;
 
     cartao.addEventListener('click', () => {
         abrirArtigo(artigo.id);
-    });
-
-    const btnEditar = cartao.querySelector('.btn-editar');
-    const btnExcluir = cartao.querySelector('.btn-excluir');
-
-    btnEditar.addEventListener('click', evento => {
-        evento.stopPropagation();
-        editarArtigo(artigo.id);
-    });
-
-    btnExcluir.addEventListener('click', evento => {
-        evento.stopPropagation();
-        excluirArtigo(artigo.id);
     });
 
     return cartao;
