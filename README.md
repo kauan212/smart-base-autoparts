@@ -118,7 +118,8 @@ smart-base-autoparts/
 │   └── cadastro-artigo.html
 │
 ├── docs/
-│   └── DER.md
+│   ├── DER.md
+│   └── EVOLUCAO_FILTROS.md
 │
 ├── docker-compose.yml
 ├── .gitignore
@@ -134,9 +135,13 @@ A interface principal permite:
 
 - Listar artigos técnicos publicados.
 - Pesquisar artigos por texto.
+- Filtrar artigos por categoria.
+- Filtrar artigos por produto.
+- Combinar os filtros de categoria e produto.
+- Limpar os filtros e restaurar a listagem original.
 - Consultar informações detalhadas.
 - Visualizar categorias, autores, produtos e tags.
-- Navegar pelos resultados utilizando paginação.
+- Navegar pelos resultados utilizando paginação, mantendo os filtros selecionados.
 
 ### 7.2. Cadastro de artigos
 
@@ -253,7 +258,7 @@ Com o servidor em execução, utilizar os seguintes endereços:
 | Página inicial | `http://localhost:3000/smart-base.html` |
 | Cadastro de artigos | `http://localhost:3000/cadastro-artigo.html` |
 | API de artigos | `http://localhost:3000/api/artigos` |
-| Opções para cadastro | `http://localhost:3000/api/artigos/opcoes` |
+| Opções para cadastro e filtros | `http://localhost:3000/api/artigos/opcoes` |
 
 ## 11. Endpoints da API
 
@@ -297,6 +302,12 @@ GET /api/artigos?categoriaId=1&limite=5
 GET /api/artigos?produtoId=1&limite=5
 ```
 
+### Combinar filtros
+
+```text
+GET /api/artigos?categoriaId=1&produtoId=1&pagina=1&limite=5
+```
+
 ### Buscar artigo por ID
 
 **GET** `/api/artigos/:id`
@@ -311,11 +322,11 @@ Retorna os dados do artigo e seus relacionamentos.
 
 Caso o artigo não seja encontrado ou não esteja publicado, a API retorna HTTP 404.
 
-### Consultar opções de cadastro
+### Consultar opções de cadastro e filtros
 
 **GET** `/api/artigos/opcoes`
 
-Retorna os autores, categorias e produtos disponíveis para preenchimento do formulário de cadastro.
+Retorna os autores, categorias e produtos disponíveis para preenchimento do formulário de cadastro e carregamento dos filtros da interface.
 
 ### Cadastrar artigo
 
@@ -394,7 +405,11 @@ https://github.com/kauan212/smart-base-autoparts
 
 O arquivo `IA_LOG.md` apresenta o registro da utilização de ferramentas de inteligência artificial durante o desenvolvimento, incluindo apoio no planejamento, implementação, documentação e testes.
 
-## 16. Considerações finais
+## 16. Documentação da evolução
+
+O arquivo `docs/EVOLUCAO_FILTROS.md` apresenta o registro da melhoria dos filtros de pesquisa, incluindo o contexto, as alterações realizadas e os testes de validação.
+
+## 17. Considerações finais
 
 O Smart-Base AutoParts demonstra a aplicação de conceitos de modelagem relacional, integridade referencial, persistência de dados, arquitetura de APIs REST e utilização avançada do Prisma ORM.
 
