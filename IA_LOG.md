@@ -87,6 +87,43 @@ Solicitação: orientar a revisão das alterações e o registro da melhoria no 
 
 Contribuição da IA: orientação para conferência dos arquivos modificados, preparação dos arquivos, criação do commit e publicação no repositório remoto.
 
+### 2.9. Evolução das operações de gerenciamento de artigos
+
+Em uma nova etapa de evolução do projeto, foram implementadas funcionalidades para ampliar as operações disponíveis na API e na interface de consulta de artigos.
+
+As atividades realizadas com apoio da IA envolveram:
+
+- Orientação para implementação do endpoint de atualização de artigos (`PUT`).
+- Orientação para implementação do endpoint de exclusão de artigos (`DELETE`).
+- Utilização de transações para atualizar os dados dos artigos e seus relacionamentos com tags.
+- Implementação dos botões de edição e exclusão nos cartões de artigos.
+- Desenvolvimento de ajustes visuais para diferenciar as ações disponíveis.
+- Orientação para realização de testes das operações diretamente na API.
+
+Os testes realizados no backend verificaram a atualização de um artigo existente, a preservação de seus relacionamentos e a exclusão de um artigo temporário, incluindo a confirmação de resposta HTTP 404 após sua remoção.
+
+Os botões de edição e exclusão foram adicionados à interface. Entretanto, a integração completa dessas ações com os respectivos formulários e operações ainda permanece em desenvolvimento.
+
+### Exemplos adicionais de solicitações à IA
+
+**Exemplo 5 — Implementação de edição e exclusão**
+
+Solicitação: orientar a implementação de operações para editar e excluir artigos, mantendo a estrutura existente do projeto.
+
+Contribuição da IA: apoio na implementação dos controladores, rotas e operações de persistência utilizando Prisma ORM.
+
+**Exemplo 6 — Testes das operações**
+
+Solicitação: orientar a realização de testes para verificar a atualização e a exclusão de artigos pela API.
+
+Contribuição da IA: organização dos testes de requisições, verificação das respostas e conferência dos registros no banco de dados.
+
+**Exemplo 7 — Evolução da interface**
+
+Solicitação: adicionar opções de edição e exclusão aos cartões de artigos, respeitando o padrão visual existente.
+
+Contribuição da IA: fornecimento de orientações e trechos de código para implementação dos botões e seus estilos CSS.
+
 ## 3. Ferramentas e tecnologias utilizadas
 
 Durante o desenvolvimento, foram utilizadas as seguintes tecnologias e ferramentas:
